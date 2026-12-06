@@ -19,6 +19,7 @@ class LocalTransaction {
   late DateTime dateTime;
   late String type;
 
+  bool isPersonal = false;
   bool isHidden = false;
   bool isDeleted = false;
 

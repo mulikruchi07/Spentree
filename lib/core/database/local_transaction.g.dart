@@ -47,28 +47,33 @@ const LocalTransactionSchema = CollectionSchema(
       name: r'isHidden',
       type: IsarType.bool,
     ),
-    r'isSynced': PropertySchema(
+    r'isPersonal': PropertySchema(
       id: 6,
+      name: r'isPersonal',
+      type: IsarType.bool,
+    ),
+    r'isSynced': PropertySchema(
+      id: 7,
       name: r'isSynced',
       type: IsarType.bool,
     ),
     r'receiverName': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'receiverName',
       type: IsarType.string,
     ),
     r'smsHash': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'smsHash',
       type: IsarType.string,
     ),
     r'type': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'type',
       type: IsarType.string,
     ),
     r'userId': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'userId',
       type: IsarType.string,
     )
@@ -174,11 +179,12 @@ void _localTransactionSerialize(
   writer.writeDateTime(offsets[3], object.dateTime);
   writer.writeBool(offsets[4], object.isDeleted);
   writer.writeBool(offsets[5], object.isHidden);
-  writer.writeBool(offsets[6], object.isSynced);
-  writer.writeString(offsets[7], object.receiverName);
-  writer.writeString(offsets[8], object.smsHash);
-  writer.writeString(offsets[9], object.type);
-  writer.writeString(offsets[10], object.userId);
+  writer.writeBool(offsets[6], object.isPersonal);
+  writer.writeBool(offsets[7], object.isSynced);
+  writer.writeString(offsets[8], object.receiverName);
+  writer.writeString(offsets[9], object.smsHash);
+  writer.writeString(offsets[10], object.type);
+  writer.writeString(offsets[11], object.userId);
 }
 
 LocalTransaction _localTransactionDeserialize(
@@ -195,11 +201,12 @@ LocalTransaction _localTransactionDeserialize(
   object.id = id;
   object.isDeleted = reader.readBool(offsets[4]);
   object.isHidden = reader.readBool(offsets[5]);
-  object.isSynced = reader.readBool(offsets[6]);
-  object.receiverName = reader.readString(offsets[7]);
-  object.smsHash = reader.readStringOrNull(offsets[8]);
-  object.type = reader.readString(offsets[9]);
-  object.userId = reader.readStringOrNull(offsets[10]);
+  object.isPersonal = reader.readBool(offsets[6]);
+  object.isSynced = reader.readBool(offsets[7]);
+  object.receiverName = reader.readString(offsets[8]);
+  object.smsHash = reader.readStringOrNull(offsets[9]);
+  object.type = reader.readString(offsets[10]);
+  object.userId = reader.readStringOrNull(offsets[11]);
   return object;
 }
 
@@ -225,12 +232,14 @@ P _localTransactionDeserializeProp<P>(
     case 6:
       return (reader.readBool(offset)) as P;
     case 7:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 8:
-      return (reader.readStringOrNull(offset)) as P;
-    case 9:
       return (reader.readString(offset)) as P;
+    case 9:
+      return (reader.readStringOrNull(offset)) as P;
     case 10:
+      return (reader.readString(offset)) as P;
+    case 11:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1090,6 +1099,16 @@ extension LocalTransactionQueryFilter
   }
 
   QueryBuilder<LocalTransaction, LocalTransaction, QAfterFilterCondition>
+      isPersonalEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isPersonal',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<LocalTransaction, LocalTransaction, QAfterFilterCondition>
       isSyncedEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -1773,6 +1792,20 @@ extension LocalTransactionQuerySortBy
   }
 
   QueryBuilder<LocalTransaction, LocalTransaction, QAfterSortBy>
+      sortByIsPersonal() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isPersonal', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalTransaction, LocalTransaction, QAfterSortBy>
+      sortByIsPersonalDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isPersonal', Sort.desc);
+    });
+  }
+
+  QueryBuilder<LocalTransaction, LocalTransaction, QAfterSortBy>
       sortByIsSynced() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSynced', Sort.asc);
@@ -1942,6 +1975,20 @@ extension LocalTransactionQuerySortThenBy
   }
 
   QueryBuilder<LocalTransaction, LocalTransaction, QAfterSortBy>
+      thenByIsPersonal() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isPersonal', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalTransaction, LocalTransaction, QAfterSortBy>
+      thenByIsPersonalDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isPersonal', Sort.desc);
+    });
+  }
+
+  QueryBuilder<LocalTransaction, LocalTransaction, QAfterSortBy>
       thenByIsSynced() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSynced', Sort.asc);
@@ -2056,6 +2103,13 @@ extension LocalTransactionQueryWhereDistinct
   }
 
   QueryBuilder<LocalTransaction, LocalTransaction, QDistinct>
+      distinctByIsPersonal() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isPersonal');
+    });
+  }
+
+  QueryBuilder<LocalTransaction, LocalTransaction, QDistinct>
       distinctByIsSynced() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isSynced');
@@ -2133,6 +2187,12 @@ extension LocalTransactionQueryProperty
   QueryBuilder<LocalTransaction, bool, QQueryOperations> isHiddenProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isHidden');
+    });
+  }
+
+  QueryBuilder<LocalTransaction, bool, QQueryOperations> isPersonalProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isPersonal');
     });
   }
 

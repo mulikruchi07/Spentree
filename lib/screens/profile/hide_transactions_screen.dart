@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:spentree/core/app_style.dart';
 import 'package:spentree/core/database/local_transaction.dart';
+import 'package:spentree/screens/private/private_transaction_models.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/transaction_service.dart';
 
@@ -55,7 +56,13 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
     final allForDay = TransactionService().getAllTransactionsForDay(
       _focusedDate,
     );
-    return allForDay.where((tx) => tx.isHidden == _viewingHidden).toList();
+    return allForDay
+        .where(
+          (tx) =>
+              tx.isHidden == _viewingHidden &&
+              !PrivateTransactionService().isPrivate(tx.id),
+        )
+        .toList();
   }
 
   Future<void> _launchURL(String url) async {
@@ -510,6 +517,7 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
 
   Widget _buildTransactionCard(int index, LocalTransaction tx) {
     bool isSelected = _selectedIndices.contains(index);
+    final primaryTextColor = AppColors.transactionCardPrimaryText(tx.category);
 
     return GestureDetector(
       onTap: () => _toggleSelection(index),
@@ -520,7 +528,7 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
         height: 76.0,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: AppColors.transactionCardBackground(tx.category),
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
             color: isSelected
@@ -566,7 +574,7 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
                     style: GoogleFonts.montserrat(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.colblack,
+                      color: primaryTextColor,
                     ),
                   ),
                   Text(
@@ -589,7 +597,7 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
                   style: GoogleFonts.montserrat(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.colblack,
+                    color: primaryTextColor,
                   ),
                 ),
                 const SizedBox(height: 2),

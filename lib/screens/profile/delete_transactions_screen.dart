@@ -432,6 +432,7 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
 
   Widget _buildTransactionCard(LocalTransaction tx) {
     final bool isSelected = _selectedIds.contains(tx.id);
+    final primaryTextColor = AppColors.transactionCardPrimaryText(tx.category);
     final hour = TimeOfDay.fromDateTime(tx.dateTime).hourOfPeriod == 0
         ? 12
         : TimeOfDay.fromDateTime(tx.dateTime).hourOfPeriod;
@@ -452,7 +453,7 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
         height: 76.0,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: AppColors.transactionCardBackground(tx.category),
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
             color: isSelected ? AppColors.destructiveRed : Colors.transparent,
@@ -494,7 +495,7 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
                     style: GoogleFonts.montserrat(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.colblack,
+                      color: primaryTextColor,
                     ),
                   ),
                   Text(
@@ -517,7 +518,7 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
                   style: GoogleFonts.montserrat(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.colblack,
+                    color: primaryTextColor,
                   ),
                 ),
                 const SizedBox(height: 2),

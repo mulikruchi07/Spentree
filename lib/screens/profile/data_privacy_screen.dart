@@ -11,6 +11,7 @@ import 'package:spentree/app_lock.dart';
 import 'package:spentree/core/auth_helper.dart';
 import 'package:spentree/core/error_helper.dart';
 import 'package:spentree/core/transaction_service.dart';
+import 'package:spentree/core/user_data.dart';
 import 'package:spentree/screens/onboarding/sms_permission_screen.dart';
 import 'package:spentree/screens/profile/hide_transactions_screen.dart';
 import 'package:spentree/screens/profile/legal_documents_screen.dart';
@@ -24,7 +25,6 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spentree/core/entitlement_service.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -1372,9 +1372,8 @@ class _ChangeLimitPopupState extends State<_ChangeLimitPopup>
         'daily_limit': val.toString(),
       }).timeout(const Duration(seconds: 8));
 
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('daily_expense_limit', val);
-      await prefs.setString('last_limit_change', nowIso);
+      await UserData.setDailyExpenseLimit(val);
+      await UserData.setLastLimitChange(nowIso);
 
       if (mounted) Navigator.pop(context, val);
     } catch (e) {

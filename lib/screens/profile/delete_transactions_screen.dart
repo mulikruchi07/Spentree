@@ -432,7 +432,6 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
 
   Widget _buildTransactionCard(LocalTransaction tx) {
     final bool isSelected = _selectedIds.contains(tx.id);
-    final primaryTextColor = AppColors.transactionCardPrimaryText(tx.category);
     final hour = TimeOfDay.fromDateTime(tx.dateTime).hourOfPeriod == 0
         ? 12
         : TimeOfDay.fromDateTime(tx.dateTime).hourOfPeriod;
@@ -466,7 +465,7 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
               width: 55,
               height: 55,
               decoration: BoxDecoration(
-                color: AppColors.iconbox,
+                color: AppColors.transactionCardIconBackground(tx.category),
                 borderRadius: BorderRadius.circular(9.63),
                 boxShadow: [
                   BoxShadow(
@@ -478,7 +477,7 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
               ),
               child: Icon(
                 TransactionService().getIconForCategory(tx.category),
-                color: AppColors.colblack,
+                color: AppColors.transactionCardIconColor(tx.category),
                 size: 28,
               ),
             ),
@@ -495,7 +494,7 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
                     style: GoogleFonts.montserrat(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: primaryTextColor,
+                      color: AppColors.colblack,
                     ),
                   ),
                   Text(
@@ -518,7 +517,7 @@ class _DeleteTransactionsScreenState extends State<DeleteTransactionsScreen> {
                   style: GoogleFonts.montserrat(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: primaryTextColor,
+                    color: AppColors.colblack,
                   ),
                 ),
                 const SizedBox(height: 2),

@@ -269,7 +269,7 @@ class _SelectExpenseScreenState extends State<SelectExpenseScreen> {
       height: 76.0,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: AppColors.inputFill,
+        color: AppColors.transactionCardBackground(tx.category),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
           color: isSelected ? AppColors.primaryGreen : Colors.transparent,
@@ -282,13 +282,17 @@ class _SelectExpenseScreenState extends State<SelectExpenseScreen> {
             width: 55,
             height: 55,
             decoration: BoxDecoration(
-              color: AppColors.iconbox,
+              color: AppColors.transactionCardIconBackground(tx.category),
               borderRadius: BorderRadius.circular(9.63),
               boxShadow: [
                 BoxShadow(color: AppColors.colblack.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 2)),
               ],
             ),
-            child: Icon(TransactionService().getIconForCategory(tx.category), color: AppColors.colblack, size: 28),
+            child: Icon(
+              TransactionService().getIconForCategory(tx.category),
+              color: AppColors.transactionCardIconColor(tx.category),
+              size: 28,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(

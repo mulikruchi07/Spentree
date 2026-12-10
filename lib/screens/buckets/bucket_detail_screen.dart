@@ -469,84 +469,88 @@ class _BucketDetailScreenState extends State<BucketDetailScreen> {
 
     final rawProgress = (_dragProgress[tx.id] ?? 0.0).clamp(0.0, 1.0);
     final overlayOpacity = (rawProgress / 0.75).clamp(0.0, 1.0);
-
     return Stack(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 55,
-                height: 55,
-                decoration: BoxDecoration(
-                  color: AppColors.iconbox,
-                  borderRadius: BorderRadius.circular(9.63),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.colblack.withOpacity(0.05),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+        Container(
+          color: tx.category == 'Investments'
+              ? AppColors.investmentTransactionCardBackground
+              : Colors.transparent,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 55,
+                  height: 55,
+                  decoration: BoxDecoration(
+                    color: AppColors.transactionCardIconBackground(tx.category),
+                    borderRadius: BorderRadius.circular(9.63),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.colblack.withOpacity(0.05),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    TransactionService().getIconForCategory(tx.category),
+                    color: AppColors.transactionCardIconColor(tx.category),
+                    size: 28,
+                  ),
                 ),
-                child: Icon(
-                  TransactionService().getIconForCategory(tx.category),
-                  color: AppColors.colblack,
-                  size: 28,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        tx.receiverName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.montserrat(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.colblack,
+                        ),
+                      ),
+                      Text(
+                        (tx.type == 'Cash') ? "Manual entry" : "Bank account",
+                        style: GoogleFonts.montserrat(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.white500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      tx.receiverName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      "- Rs. ${tx.amount.toStringAsFixed(0)}",
                       style: GoogleFonts.montserrat(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: AppColors.colblack,
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Text(
-                      (tx.type == 'Cash') ? "Manual entry" : "Bank account",
+                      timeStr,
                       style: GoogleFonts.montserrat(
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: FontWeight.w500,
                         color: AppColors.white500,
                       ),
                     ),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "- Rs. ${tx.amount.toStringAsFixed(0)}",
-                    style: GoogleFonts.montserrat(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.colblack,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    timeStr,
-                    style: GoogleFonts.montserrat(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.white500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         if (overlayOpacity > 0)

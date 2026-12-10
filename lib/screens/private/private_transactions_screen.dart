@@ -356,8 +356,6 @@ class _PrivateTransactionsScreenState extends State<PrivateTransactionsScreen> {
   Widget _buildCardContent(LocalTransaction tx) {
     final rawProgress = (_dragProgress[tx.id] ?? 0.0).clamp(0.0, 1.0);
     final overlayOpacity = (rawProgress / 0.75).clamp(0.0, 1.0);
-    final primaryTextColor = AppColors.transactionCardPrimaryText(tx.category);
-
     return Stack(
       children: [
         Container(
@@ -375,7 +373,7 @@ class _PrivateTransactionsScreenState extends State<PrivateTransactionsScreen> {
                 width: 55,
                 height: 55,
                 decoration: BoxDecoration(
-                  color: AppColors.iconbox,
+                  color: AppColors.transactionCardIconBackground(tx.category),
                   borderRadius: BorderRadius.circular(9.63),
                   boxShadow: [
                     BoxShadow(
@@ -387,7 +385,7 @@ class _PrivateTransactionsScreenState extends State<PrivateTransactionsScreen> {
                 ),
                 child: Icon(
                   TransactionService().getIconForCategory(tx.category),
-                  color: AppColors.colblack,
+                  color: AppColors.transactionCardIconColor(tx.category),
                   size: 28,
                 ),
               ),
@@ -404,7 +402,7 @@ class _PrivateTransactionsScreenState extends State<PrivateTransactionsScreen> {
                       style: GoogleFonts.montserrat(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: primaryTextColor,
+                        color: AppColors.colblack,
                       ),
                     ),
                     Text(
@@ -427,7 +425,7 @@ class _PrivateTransactionsScreenState extends State<PrivateTransactionsScreen> {
                     style: GoogleFonts.montserrat(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: primaryTextColor,
+                      color: AppColors.colblack,
                     ),
                   ),
                   const SizedBox(height: 2),

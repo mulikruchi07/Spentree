@@ -186,7 +186,7 @@ class TodaysExpensesCard extends StatelessWidget {
       height: 72.57, // Exact height from your inner boxes
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.inputFill,
+        color: AppColors.transactionCardBackground(tx.category),
         borderRadius: BorderRadius.circular(50.39), // Exact pill radius
       ),
       child: Row(
@@ -196,7 +196,7 @@ class TodaysExpensesCard extends StatelessWidget {
             width: 55,
             height: 55,
             decoration: BoxDecoration(
-              color: AppColors.bgWhite,
+              color: AppColors.transactionCardIconBackground(tx.category),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
@@ -206,7 +206,11 @@ class TodaysExpensesCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: Icon(TransactionService().getIconForCategory(tx.category), color: AppColors.colblack, size: 30),
+            child: Icon(
+              TransactionService().getIconForCategory(tx.category),
+              color: AppColors.transactionCardIconColor(tx.category),
+              size: 30,
+            ),
           ),
           const SizedBox(width: 12),
 

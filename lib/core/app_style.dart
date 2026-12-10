@@ -17,7 +17,8 @@ Future<void> loadSavedTheme() async {
   } else if (saved == 'Dark mode') {
     themeNotifier.value = ThemeMode.dark;
   } else {
-    themeNotifier.value = ThemeMode.system; // null key → fresh install → System ✓
+    themeNotifier.value =
+        ThemeMode.system; // null key → fresh install → System ✓
   }
 }
 
@@ -64,7 +65,22 @@ class AppColors {
       isDarkMode ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
   static Color get colblack =>
       isDarkMode ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-  
+
+  static const Color investmentTransactionCardBackground = Color(0xFFB8F0C9);
+
+  static Color transactionCardBackground(String category) {
+    if (category == 'Investments') {
+      return investmentTransactionCardBackground;
+    }
+    return inputFill;
+  }
+
+  static Color transactionCardIconBackground(String category) =>
+      category == 'Investments' ? primaryGreen : iconbox;
+
+  static Color transactionCardIconColor(String category) =>
+      category == 'Investments' ? colwhite : colblack;
+
   static Color get navbar =>
       isDarkMode ? const Color(0xFF343434) : const Color(0xFFFFFFFF);
   static Color get renavbar =>

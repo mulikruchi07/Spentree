@@ -517,8 +517,6 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
 
   Widget _buildTransactionCard(int index, LocalTransaction tx) {
     bool isSelected = _selectedIndices.contains(index);
-    final primaryTextColor = AppColors.transactionCardPrimaryText(tx.category);
-
     return GestureDetector(
       onTap: () => _toggleSelection(index),
       child: AnimatedContainer(
@@ -545,7 +543,7 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
               width: 55,
               height: 55,
               decoration: BoxDecoration(
-                color: AppColors.iconbox,
+                color: AppColors.transactionCardIconBackground(tx.category),
                 borderRadius: BorderRadius.circular(9.63),
                 boxShadow: [
                   BoxShadow(
@@ -557,7 +555,7 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
               ),
               child: Icon(
                 TransactionService().getIconForCategory(tx.category),
-                color: AppColors.colblack,
+                color: AppColors.transactionCardIconColor(tx.category),
                 size: 28,
               ),
             ),
@@ -574,7 +572,7 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
                     style: GoogleFonts.montserrat(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: primaryTextColor,
+                      color: AppColors.colblack,
                     ),
                   ),
                   Text(
@@ -597,7 +595,7 @@ class _HideTransactionsScreenState extends State<HideTransactionsScreen> {
                   style: GoogleFonts.montserrat(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: primaryTextColor,
+                    color: AppColors.colblack,
                   ),
                 ),
                 const SizedBox(height: 2),

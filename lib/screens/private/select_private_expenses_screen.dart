@@ -308,7 +308,7 @@ class _SelectPrivateExpensesScreenState
         height: 76.0,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: AppColors.transactionCardBackground(tx.category),
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
             color: isSelected ? AppColors.primaryGreen : Colors.transparent,
@@ -321,7 +321,7 @@ class _SelectPrivateExpensesScreenState
               width: 55,
               height: 55,
               decoration: BoxDecoration(
-                color: AppColors.iconbox,
+                color: AppColors.transactionCardIconBackground(tx.category),
                 borderRadius: BorderRadius.circular(9.63),
                 boxShadow: [
                   BoxShadow(
@@ -333,7 +333,7 @@ class _SelectPrivateExpensesScreenState
               ),
               child: Icon(
                 TransactionService().getIconForCategory(tx.category),
-                color: AppColors.colblack,
+                color: AppColors.transactionCardIconColor(tx.category),
                 size: 28,
               ),
             ),

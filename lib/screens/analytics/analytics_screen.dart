@@ -17,7 +17,12 @@ import '../buckets/buckets_screen.dart';
 class AnalyticsScreen extends StatefulWidget {
   static final ValueNotifier<bool> triggerOpenForm = ValueNotifier(false);
   final bool startWithAddExpense;
-  const AnalyticsScreen({super.key, this.startWithAddExpense = false});
+  final DateTime? initialDate;
+  const AnalyticsScreen({
+    super.key,
+    this.startWithAddExpense = false,
+    this.initialDate,
+  });
   @override
   State<AnalyticsScreen> createState() => _AnalyticsScreenState();
 }
@@ -56,7 +61,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
   void initState() {
     super.initState();
     _today = DateTime.now();
-    _focusedDate = _today;
+    _focusedDate = widget.initialDate ?? _today;
 
     _chartAnimController = AnimationController(
       vsync: this,
@@ -946,7 +951,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
         height: 76,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: AppColors.transactionCardBackground(tx.category),
           borderRadius: BorderRadius.circular(cardRadius),
         ),
         child: Row(
@@ -955,7 +960,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
               width: 55,
               height: 55,
               decoration: BoxDecoration(
-                color: AppColors.iconbox,
+                color: AppColors.transactionCardIconBackground(tx.category),
                 borderRadius: BorderRadius.circular(9.63),
                 boxShadow: [
                   BoxShadow(
@@ -967,7 +972,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
               ),
               child: Icon(
                 TransactionService().getIconForCategory(tx.category),
-                color: AppColors.colblack,
+                color: AppColors.transactionCardIconColor(tx.category),
                 size: 28,
               ),
             ),
@@ -1075,6 +1080,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
     "To People",
     "Fuel",
     "Bills & Subscriptions",
+    "Insurance",
+    "Investments",
     "Other",
   ];
 
@@ -1143,6 +1150,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
     if (cat == "Fuel") return PhosphorIconsRegular.gasCan;
     if (cat == "Bills & Subscriptions") return PhosphorIconsRegular.simCard;
     if (cat == "To People") return PhosphorIconsRegular.user;
+    if (cat == "Insurance") return PhosphorIconsRegular.shieldCheck;
+    if (cat == "Investments") return PhosphorIconsRegular.piggyBank;
     return PhosphorIconsRegular.currencyInr;
   }
 

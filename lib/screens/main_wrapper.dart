@@ -15,11 +15,13 @@ import 'package:spentree/core/auth_landing_screen.dart';
 class MainWrapper extends StatefulWidget {
   final int initialIndex;
   final bool openAddExpenseForm;
+  final DateTime? initialAnalyticsDate;
 
   const MainWrapper({
     super.key,
     this.initialIndex = 0,
     this.openAddExpenseForm = false,
+    this.initialAnalyticsDate,
   });
 
   @override
@@ -139,7 +141,10 @@ class _MainWrapperState extends State<MainWrapper> with WidgetsBindingObserver {
 
   List<Widget> get _pages => [
     const DashboardScreen(),
-    AnalyticsScreen(startWithAddExpense: widget.openAddExpenseForm),
+    AnalyticsScreen(
+      startWithAddExpense: widget.openAddExpenseForm,
+      initialDate: widget.initialAnalyticsDate,
+    ),
     const ForestScreen(),
     const AchievementsScreen(),
     const ProfileScreen(),

@@ -6,7 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:shared_preferences/shared_preferences.dart'; 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spentree/core/auth_helper.dart';
 import 'package:spentree/core/database/local_transaction.dart';
 import 'package:spentree/core/entitlement_service.dart';
@@ -132,8 +132,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // --- LIMIT MANAGEMENT ---
   Future<void> _loadLimit() async {
-    final prefs = await SharedPreferences.getInstance();
-    int? savedLimit = prefs.getInt('daily_expense_limit');
+    final savedLimit = await UserData.getDailyExpenseLimit();
 
     setState(() {
       if (savedLimit != null) {
@@ -151,7 +150,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final dbLimit = int.tryParse(fields['daily_limit'] as String);
       if (dbLimit != null) {
         setState(() => limit = dbLimit);
-        await prefs.setInt('daily_expense_limit', dbLimit);
+        await UserData.setDailyExpenseLimit(dbLimit);
       }
     }
   }
@@ -228,7 +227,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final dailyTx = TransactionService().getTransactionsForDay(
           _focusedDate,
         );
-        double selectedDayExpense = dailyTx.fold(
+        final expenseTransactions = TransactionService()
+            .getExpenseTransactionsForDay(_focusedDate);
+        double selectedDayExpense = expenseTransactions.fold(
           0,
           (sum, item) => sum + item.amount,
         );
@@ -382,16 +383,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 ),
                                 GestureDetector(
                                   onTap: () {
-                                    // 1. Trigger the form to open automatically
                                     AnalyticsScreen.triggerOpenForm.value =
                                         true;
-
-                                    // 2. Redirect to Analytics page
                                     Navigator.pushReplacement(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) =>
-                                            const MainWrapper(initialIndex: 1),
+                                        builder: (context) => MainWrapper(
+                                          initialIndex: 1,
+                                          initialAnalyticsDate: _focusedDate,
+                                        ),
                                       ),
                                     );
                                   },
@@ -991,7 +991,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       height: boxHeight,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: AppColors.inputFill,
+        color: AppColors.transactionCardBackground(tx.category),
         borderRadius: BorderRadius.circular(cardRadius),
       ),
       child: Row(
@@ -1000,7 +1000,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             width: 55,
             height: 55,
             decoration: BoxDecoration(
-              color: AppColors.iconbox,
+              color: AppColors.transactionCardIconBackground(tx.category),
               borderRadius: BorderRadius.circular(9.63),
               boxShadow: [
                 BoxShadow(
@@ -1012,7 +1012,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             child: Icon(
               TransactionService().getIconForCategory(tx.category),
-              color: AppColors.colblack,
+              color: AppColors.transactionCardIconColor(tx.category),
               size: 28,
             ),
           ),
@@ -1168,9 +1168,8 @@ class _ChangeLimitPopupState extends State<_ChangeLimitPopup>
         'daily_limit': val.toString(),
       }).timeout(const Duration(seconds: 8));
 
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('daily_expense_limit', val);
-      await prefs.setString('last_limit_change', nowIso);
+      await UserData.setDailyExpenseLimit(val);
+      await UserData.setLastLimitChange(nowIso);
 
       await TransactionService().syncWidget();
 

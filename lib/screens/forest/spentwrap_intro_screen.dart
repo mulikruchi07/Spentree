@@ -268,9 +268,11 @@ class _SpentWrapScreenState extends State<SpentWrapScreen>
     _allCategories = _insights.computeCategorySpends(
       widget.targetMonth,
       forceAll: true,
+      excludeInvestments: true,
     );
     _topCategories = _insights.computeCategorySpends(
       widget.targetMonth,
+      excludeInvestments: true,
     ); // Excludes 0 amounts
 
     _sortedCategories = _allCategories;
@@ -286,9 +288,11 @@ class _SpentWrapScreenState extends State<SpentWrapScreen>
     final List<LocalTransaction> allTx = [];
     for (int day = 1; day <= daysInMonth; day++) {
       allTx.addAll(
-        TransactionService().getTransactionsForDay(
-          DateTime(widget.targetMonth.year, widget.targetMonth.month, day),
-        ),
+        TransactionService()
+            .getTransactionsForDay(
+              DateTime(widget.targetMonth.year, widget.targetMonth.month, day),
+            )
+            .where((tx) => tx.category != 'Investments'),
       );
     }
     allTx.sort((a, b) => b.amount.compareTo(a.amount));
@@ -317,6 +321,7 @@ class _SpentWrapScreenState extends State<SpentWrapScreen>
       return "Your vehicle eats petrol\nfor breakfast.";
     if (lower.contains("bill") || lower.contains("recharge"))
       return "Subscriptions survived\nanother month.";
+    if (lower.contains("insurance")) return "Protected for peace of mind.";
     return "Mysterious spending\ndetected.";
   }
 
@@ -1000,6 +1005,13 @@ class _SpentWrapScreenState extends State<SpentWrapScreen>
                           child: Image.asset(
                             'assets/images/forest/spentwrap/${_categoryAssets["img1"]}', // Use img2 for the second one
                             width: screenWidth * 0.35,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Image.asset(
+                                  'assets/images/forest/spentwrap/${_categoryAssets["imageFallback1"] ?? "other_1.png"}',
+                                  width: screenWidth * 0.35,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      SizedBox(width: screenWidth * 0.35),
+                                ),
                           ),
                         ),
                       ),
@@ -1015,6 +1027,13 @@ class _SpentWrapScreenState extends State<SpentWrapScreen>
                           child: Image.asset(
                             'assets/images/forest/spentwrap/${_categoryAssets["img2"]}', // Use img2 for the second one
                             width: screenWidth * 0.35,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Image.asset(
+                                  'assets/images/forest/spentwrap/${_categoryAssets["imageFallback2"] ?? "other_2.png"}',
+                                  width: screenWidth * 0.35,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      SizedBox(width: screenWidth * 0.35),
+                                ),
                           ),
                         ),
                       ),

@@ -46,7 +46,9 @@ class MonthlyInsightsService {
     "Shopping",
     "To People",
     "Fuel",
-    "Recharge",
+    "Bills & Subscriptions",
+    "Insurance",
+    "Investments",
     "Other",
   ];
 
@@ -223,7 +225,7 @@ class MonthlyInsightsService {
     final Map<int, double> totals = {};
     for (int day = 1; day <= days; day++) {
       final date = DateTime(month.year, month.month, day);
-      final txs = TransactionService().getTransactionsForDay(date);
+      final txs = TransactionService().getExpenseTransactionsForDay(date);
       totals[day] = txs.fold(0.0, (sum, tx) => sum + tx.amount);
     }
     return totals;
@@ -344,10 +346,13 @@ class MonthlyInsightsService {
   List<Map<String, dynamic>> computeCategorySpends(
     DateTime month, {
     bool forceAll = false,
+    bool excludeInvestments = false,
   }) {
-    final totals = getDailyTotals(month);
+    final categories = excludeInvestments
+        ? allCategories.where((category) => category != 'Investments')
+        : allCategories;
     final Map<String, double> catTotals = forceAll
-        ? {for (var cat in allCategories) cat: 0.0}
+        ? {for (var cat in categories) cat: 0.0}
         : {};
 
     for (int day = 1; day <= daysInMonth(month); day++) {
@@ -355,6 +360,7 @@ class MonthlyInsightsService {
         DateTime(month.year, month.month, day),
       );
       for (var tx in txs) {
+        if (excludeInvestments && tx.category == 'Investments') continue;
         catTotals[tx.category] = (catTotals[tx.category] ?? 0.0) + tx.amount;
       }
     }
@@ -440,6 +446,20 @@ class MonthlyInsightsService {
           "img2": "bills_2.png",
           "icon1": PhosphorIconsRegular.invoice,
           "icon2": PhosphorIconsRegular.scroll,
+        };
+      case "insurance":
+        return {
+          "img1": "insurance_1.png",
+          "img2": "insurance_2.png",
+          "icon1": PhosphorIconsRegular.shieldCheck,
+          "icon2": PhosphorIconsRegular.shieldCheck,
+        };
+      case "investments":
+        return {
+          "img1": "other_1.png",
+          "img2": "other_2.png",
+          "icon1": PhosphorIconsRegular.piggyBank,
+          "icon2": PhosphorIconsRegular.piggyBank,
         };
       default:
         return {

@@ -310,7 +310,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
   Future<void> _loadUserMetrics() async {
     final prefs = await SharedPreferences.getInstance();
-    int? savedLimit = prefs.getInt('daily_expense_limit');
+    final savedLimit = await UserData.getDailyExpenseLimit();
     if (savedLimit != null) {
       _dailyLimit = savedLimit;
     } else {
@@ -347,7 +347,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     DateTime endDay = DateTime(today.year, today.month, today.day);
 
     while (!iterator.isAfter(endDay)) {
-      final dailyTx = TransactionService().getTransactionsForDay(iterator);
+      final dailyTx = TransactionService().getExpenseTransactionsForDay(
+        iterator,
+      );
       double dayExpense = dailyTx.fold(0.0, (sum, item) => sum + item.amount);
       double pendingLimit = (_dailyLimit - dayExpense).clamp(
         0.0,
@@ -513,9 +515,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       return DateTime.parse(cached);
     }
 
-    final earliestLocalTx = TransactionService().allTransactions.isNotEmpty
-        ? TransactionService().allTransactions
-              .map((t) => t.dateTime)
+    final ordinaryExpenseTransactions = TransactionService().allTransactions
+        .where((transaction) => transaction.category != 'Investments')
+        .toList();
+    final earliestLocalTx = ordinaryExpenseTransactions.isNotEmpty
+        ? ordinaryExpenseTransactions
+              .map((transaction) => transaction.dateTime)
               .reduce((a, b) => a.isBefore(b) ? a : b)
         : null;
     if (earliestLocalTx != null) return earliestLocalTx;

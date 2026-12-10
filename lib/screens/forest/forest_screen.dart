@@ -260,8 +260,7 @@ class _ForestScreenState extends State<ForestScreen> {
   }
 
   Future<void> _loadLimitAndData() async {
-    final prefs = await SharedPreferences.getInstance();
-    int? savedLimit = prefs.getInt('daily_expense_limit');
+    final savedLimit = await UserData.getDailyExpenseLimit();
     setState(() {
       if (savedLimit != null) {
         _dailyLimit = savedLimit;
@@ -297,7 +296,7 @@ class _ForestScreenState extends State<ForestScreen> {
 
     for (int day = 1; day <= daysInMonth; day++) {
       final date = DateTime(_focusedDate.year, _focusedDate.month, day);
-      final tx = TransactionService().getTransactionsForDay(date);
+      final tx = TransactionService().getExpenseTransactionsForDay(date);
       final total = tx.fold(0.0, (sum, item) => sum + item.amount);
       dailyTotals[day] = total;
     }
@@ -410,7 +409,7 @@ class _ForestScreenState extends State<ForestScreen> {
     double monthExpense = 0.0;
     for (int day = 1; day <= daysInMonth; day++) {
       final date = DateTime(monthDate.year, monthDate.month, day);
-      final tx = TransactionService().getTransactionsForDay(date);
+      final tx = TransactionService().getExpenseTransactionsForDay(date);
       monthExpense += tx.fold(0.0, (sum, item) => sum + item.amount);
     }
 
@@ -466,9 +465,11 @@ class _ForestScreenState extends State<ForestScreen> {
     final List<LocalTransaction> allTx = [];
     for (int day = 1; day <= daysInMonth; day++) {
       allTx.addAll(
-        TransactionService().getTransactionsForDay(
-          DateTime(_focusedDate.year, _focusedDate.month, day),
-        ),
+        TransactionService()
+            .getTransactionsForDay(
+              DateTime(_focusedDate.year, _focusedDate.month, day),
+            )
+            .where((tx) => tx.category != 'Investments'),
       );
     }
     allTx.sort((a, b) => b.amount.compareTo(a.amount));
@@ -1263,7 +1264,7 @@ class _ForestScreenState extends State<ForestScreen> {
               height: boxHeight,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: AppColors.inputFill,
+                color: AppColors.transactionCardBackground(tx.category),
                 borderRadius: BorderRadius.circular(cardRadius),
               ),
               child: Row(
@@ -1272,7 +1273,7 @@ class _ForestScreenState extends State<ForestScreen> {
                     width: 55,
                     height: 55,
                     decoration: BoxDecoration(
-                      color: AppColors.iconbox,
+                      color: AppColors.transactionCardIconBackground(tx.category),
                       borderRadius: BorderRadius.circular(9.63),
                       boxShadow: [
                         BoxShadow(
@@ -1285,7 +1286,7 @@ class _ForestScreenState extends State<ForestScreen> {
                     child: Icon(
                       TransactionService().getIconForCategory(tx.category),
                       size: 28,
-                      color: AppColors.colblack,
+                      color: AppColors.transactionCardIconColor(tx.category),
                     ),
                   ),
                   const SizedBox(width: 16),

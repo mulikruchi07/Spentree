@@ -55,7 +55,7 @@ class _DynamicCalendarCardState extends State<DynamicCalendarCard> {
     if (date.isAfter(DateTime.now())) return Colors.transparent;
 
     // 2. Fetch the actual transactions for this specific day
-    final dailyTx = TransactionService().getTransactionsForDay(date);
+    final dailyTx = TransactionService().getExpenseTransactionsForDay(date);
 
     // 3. If nothing was spent, leave the background transparent
     if (dailyTx.isEmpty) return Colors.transparent;

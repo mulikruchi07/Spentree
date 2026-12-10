@@ -24,6 +24,22 @@ void main() {
       expect(credit?.type, SmsTransactionType.credit);
     });
 
+    test('captures complete amounts with more than three digits', () {
+      final ungrouped = BankParserFactory.parse(
+        sender: 'VM-HDFCBK',
+        body: 'Rs. 1921 debited from A/c XX1234',
+        timestamp: DateTime.utc(2025, 1, 1),
+      );
+      final grouped = BankParserFactory.parse(
+        sender: 'VM-HDFCBK',
+        body: 'Rs. 12,34,567.89 debited from A/c XX1234',
+        timestamp: DateTime.utc(2025, 1, 1),
+      );
+
+      expect(ungrouped?.amount, 1921);
+      expect(grouped?.amount, 1234567.89);
+    });
+
     test('normalizes payment-to prefixes from receiver names', () {
       final withPrefix = BankParserFactory.parse(
         sender: 'VM-HDFCBK',

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -123,7 +122,7 @@ class TransactionService extends ChangeNotifier {
       if (!_isSessionCurrent(userId, generation)) return;
       await _loadFromLocal(expectedUserId: userId);
       if (!_isSessionCurrent(userId, generation)) return;
-      unawaited(_checkAndNotifyOverspend());
+      await _checkAndNotifyOverspend();
       await _backgroundCloudSync(userId, generation);
     } catch (error) {
       debugPrint("Offline-first initialization failed: $error");
@@ -137,6 +136,8 @@ class TransactionService extends ChangeNotifier {
       ).timeout(const Duration(seconds: 15));
       if (!_isSessionCurrent(userId, generation)) return;
       await _loadFromLocal(expectedUserId: userId);
+      if (!_isSessionCurrent(userId, generation)) return;
+      await _checkAndNotifyOverspend();
     } catch (e) {
       debugPrint("Background pull skipped (offline): $e");
     }
@@ -455,6 +456,7 @@ class TransactionService extends ChangeNotifier {
 
     await _loadFromLocal();
     _pushToSupabase(tx);
+    await _checkAndNotifyOverspend();
   }
 
   /// 6. SOFT DELETE TRANSACTION
@@ -477,6 +479,7 @@ class TransactionService extends ChangeNotifier {
     });
 
     await _loadFromLocal();
+    await _checkAndNotifyOverspend();
 
     if (tx.cloudId != null) {
       _deleteFromSupabase(tx);
@@ -515,6 +518,7 @@ class TransactionService extends ChangeNotifier {
 
     await _loadFromLocal();
     _pushToSupabase(tx);
+    await _checkAndNotifyOverspend();
   }
 
   // NOTE: moving a transaction into/out of Private Transactions is handled
@@ -777,6 +781,9 @@ class TransactionService extends ChangeNotifier {
   }
 
   Future<void> _checkAndNotifyOverspend() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return;
+
     final status = await Permission.notification.status;
     if (!status.isGranted) return;
 
@@ -787,20 +794,11 @@ class TransactionService extends ChangeNotifier {
       DateTime.now(),
     ).fold(0.0, (sum, tx) => sum + tx.amount);
 
-    if (todayTotal > limit) {
-      const androidDetails = AndroidNotificationDetails(
-        'spend_alerts',
-        'Spending Alerts',
-        importance: Importance.high,
-        priority: Priority.high,
-      );
-      await FlutterLocalNotificationsPlugin().show(
-        0,
-        "You've exceeded your daily limit",
-        "Today's spending is Rs. ${todayTotal.toStringAsFixed(0)}, over your Rs. $limit limit.",
-        const NotificationDetails(android: androidDetails),
-      );
-    }
+    await NotificationService.showOverspendAlert(
+      userId: userId,
+      total: todayTotal,
+      limit: limit,
+    );
   }
 
   Future<void> _deleteFromSupabase(LocalTransaction tx) async {

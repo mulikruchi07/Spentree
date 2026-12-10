@@ -1,7 +1,7 @@
 class CompiledPatterns {
   // Handles Rs., INR, ₹, and double prefixes like "Rs. INR 500.00"
   static final RegExp amountRegex = RegExp(
-    r'(?:rs\.?|inr|₹)\s*(?:inr|rs\.?)?\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)',
+    r'(?:rs\.?|inr|₹)\s*(?:inr|rs\.?)?\s*((?:[0-9]{1,3}(?:,[0-9]{2,3})+|[0-9]+)(?:\.[0-9]{1,2})?)(?![0-9.,])',
     caseSensitive: false,
   );
 
